@@ -4,6 +4,7 @@ declare(strict_types=1);
 date_default_timezone_set(getenv('CALENDAR_TIMEZONE') ?: 'America/Guayaquil');
 
 const CALENDAR_YEAR = 2026;
+$staticExport = getenv('VERSI_STATIC_EXPORT') === '1';
 
 $surprises = [
     1 => ['Para Carolina', 'Carolina, quería empezar este calendario diciéndote algo que a veces siento tan grande que no me cabe en un mensaje: me haces muy feliz. Aunque por ahora haya kilómetros entre nosotros, quiero que cada día de diciembre encuentres aquí un pedacito de mi cariño, como si te dejara una notita antes de dormir. Gracias por estar en mi vida, por tu forma de ser y por hacer que incluso los días comunes tengan algo bonito. Esta es nuestra primera Navidad juntos, y me emociona pensar que es apenas el comienzo de muchos recuerdos. Te quiero con todo mi corazón, Caro.', 'distance'],
@@ -107,6 +108,37 @@ $dailyHomepageCopy = [
     31 => ['description' => 'La última fecha del calendario cierra diciembre, pero deja abierta una historia que quiero seguir escribiendo contigo.', 'love_note' => 'Gracias por este mes, por esta primera Navidad y por dejarme soñar con una vida a tu lado.', 'whisper' => 'La última ventanita, pero jamás la última página de lo nuestro. ♡'],
 ];
 
+$finalLetter = [
+    'title' => 'Cuando me extrañes',
+    'message' => 'Carolina, si estás leyendo esto, quizá hoy me extrañes un poquito. Apareciste en uno de los momentos más difíciles de mi vida y fuiste como un rayo de luz que llegó a iluminarla. En el Encuentro Nacional MJS no me cansaba de decir que quería pasar ese tiempo contigo, solo contigo. Amo tus momentos de locura, tus metas, tus alegrías y también quiero acompañarte cuando estés mal. Amo todo de ti. El 21 de noviembre empezó nuestra historia y el 21 de diciembre celebramos nuestro primer mes; esto es solo el comienzo. Le doy gracias a Dios por haberte puesto en mi camino. Quiero estar a tu lado toda la vida. Con todo mi amor ♡',
+    'image' => 'art/illustrations/distance.svg',
+];
+
+$staticSurprises = null;
+$staticReminderSchedule = [];
+if ($staticExport) {
+    $staticSurprises = $surprises;
+    $privatePhoto = require __DIR__ . '/art/private/mjs-memory.php';
+    if (!is_string($privatePhoto) || strncmp($privatePhoto, 'data:image/jpeg;base64,', 23) !== 0) {
+        throw new RuntimeException('La foto privada no tiene el formato JPEG esperado para exportarla.');
+    }
+
+    foreach ($staticSurprises as &$surprise) {
+        if ($surprise[2] === 'private-photo') {
+            $surprise[2] = $privatePhoto;
+        }
+    }
+    unset($surprise);
+
+    foreach (array_keys($surprises) as $day) {
+        $unlockAt = new DateTimeImmutable(sprintf('%04d-12-%02d 00:00:00', CALENDAR_YEAR, $day));
+        $staticReminderSchedule[] = [
+            'day' => $day,
+            'at' => $unlockAt->getTimestamp() * 1000,
+        ];
+    }
+}
+
 session_set_cookie_params([
     'lifetime' => 60 * 60 * 24 * 40,
     'httponly' => true,
@@ -199,9 +231,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_write_close();
         echo json_encode([
             'success' => true,
-            'title' => 'Cuando me extrañes',
-            'message' => 'Carolina, si estás leyendo esto, quizá hoy me extrañes un poquito. Apareciste en uno de los momentos más difíciles de mi vida y fuiste como un rayo de luz que llegó a iluminarla. En el Encuentro Nacional MJS no me cansaba de decir que quería pasar ese tiempo contigo, solo contigo. Amo tus momentos de locura, tus metas, tus alegrías y también quiero acompañarte cuando estés mal. Amo todo de ti. El 21 de noviembre empezó nuestra historia y el 21 de diciembre celebramos nuestro primer mes; esto es solo el comienzo. Le doy gracias a Dios por haberte puesto en mi camino. Quiero estar a tu lado toda la vida. Con todo mi amor ♡',
-            'image' => 'art/illustrations/distance.svg',
+            'title' => $finalLetter['title'],
+            'message' => $finalLetter['message'],
+            'image' => $finalLetter['image'],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
@@ -342,7 +374,7 @@ function e(string $value): string
                 <p class="timezone-note">
                     <span aria-hidden="true">✦</span> Hora del calendario:
                     <time id="server-clock" datetime="<?= e($serverNow->format(DATE_ATOM)) ?>"><?= e($serverNow->format('H:i:s')) ?></time>
-                    · las sorpresas se abren a medianoche de Ecuador.
+                    · se abren a medianoche de Ecuador según el reloj del teléfono.
                 </p>
                 <div class="reminder-card">
                     <span class="reminder-icon" aria-hidden="true">◷</span>
@@ -464,7 +496,7 @@ function e(string $value): string
                 <span aria-hidden="true">31</span>
                 <div>
                     <h3>31 días, 31 sorpresas</h3>
-                    <p>Cada fecha guarda un mensaje y una ilustración. Solo se abre cuando llega su día, a medianoche de Ecuador. La barra muestra cuántas has abierto y, si intentas adelantarte, aparecerá una pequeña broma.</p>
+                    <p>Cada fecha guarda un mensaje y una ilustración. Se habilita a medianoche de Ecuador según el reloj del teléfono. Esta página estática contiene los mensajes y la foto; alguien que revise el código puede verlos antes. La barra de progreso se guarda en este dispositivo.</p>
                 </div>
             </section>
             <section class="about-feature">
@@ -478,7 +510,7 @@ function e(string $value): string
                 <span aria-hidden="true">♡</span>
                 <div>
                     <h3>Nuestra historia en palabras</h3>
-                    <p>Encontrarás cartas largas inspiradas en el Encuentro MJS, la distancia, tus metas, tus alegrías y todo lo que admiro de ti. También hay una foto de aquel encuentro guardada para descubrir cuando se abran esas fechas.</p>
+                    <p>Encontrarás cartas largas inspiradas en el Encuentro MJS, la distancia, tus metas, tus alegrías y todo lo que admiro de ti. También hay una foto de aquel encuentro incluida en esta página pública.</p>
                 </div>
             </section>
             <section class="about-feature">
@@ -544,10 +576,15 @@ function e(string $value): string
             snowField.appendChild(particle);
         }
 
+        const isStaticExport = <?= $staticExport ? 'true' : 'false' ?>;
+        const staticSurprises = <?= json_encode($staticSurprises, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+        const staticDailySongs = <?= json_encode($staticExport ? $dailySongs : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+        const staticDailyCopy = <?= json_encode($staticExport ? $dailyHomepageCopy : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+        const staticFinalLetter = <?= json_encode($staticExport ? $finalLetter : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
         const csrfToken = <?= json_encode($csrfToken, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const calendarTimeZone = <?= json_encode(date_default_timezone_get(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const serverClock = document.getElementById('server-clock');
-        let serverTimeAnchorMs = <?= $serverTimeMs ?>;
+        let serverTimeAnchorMs = isStaticExport ? Date.now() : <?= $serverTimeMs ?>;
         let serverPerformanceAnchorMs = performance.now();
         let clockSyncFailed = false;
         let clockSyncInProgress = false;
@@ -576,7 +613,7 @@ function e(string $value): string
         const dailyLoveNote = document.getElementById('daily-love-note');
         const reminderButton = document.getElementById('reminder-toggle');
         const reminderStatus = document.getElementById('reminder-status');
-        const reminderSchedule = <?= json_encode($reminderSchedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const reminderSchedule = <?= json_encode($staticExport ? $staticReminderSchedule : $reminderSchedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const nativeCalendarBridge = window.ReactNativeWebView;
         let reminderIndex = 0;
         let reminderTimer;
@@ -619,6 +656,32 @@ function e(string $value): string
             return serverTimeAnchorMs + (performance.now() - serverPerformanceAnchorMs);
         }
 
+        function getCalendarDateParts() {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: calendarTimeZone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(new Date(getServerTimeMs()));
+            return parts.reduce(function (date, part) {
+                if (part.type !== 'literal') date[part.type] = Number(part.value);
+                return date;
+            }, {});
+        }
+
+        function getCalendarThemeDay() {
+            const date = getCalendarDateParts();
+            if (date.year < <?= CALENDAR_YEAR ?> || (date.year === <?= CALENDAR_YEAR ?> && date.month < 12)) return 1;
+            if (date.year > <?= CALENDAR_YEAR ?> || (date.year === <?= CALENDAR_YEAR ?> && date.month > 12)) return 31;
+            return date.day;
+        }
+
+        function isCalendarDayUnlocked(day) {
+            const date = getCalendarDateParts();
+            return date.year > <?= CALENDAR_YEAR ?> ||
+                (date.year === <?= CALENDAR_YEAR ?> && (date.month > 12 || (date.month === 12 && date.day >= day)));
+        }
+
         function updateServerClockDisplay() {
             const now = new Date(getServerTimeMs());
             serverClock.textContent = new Intl.DateTimeFormat('es-EC', {
@@ -641,6 +704,15 @@ function e(string $value): string
         async function synchronizeServerClock() {
             if (clockSyncInProgress) return;
             clockSyncInProgress = true;
+
+            if (isStaticExport) {
+                serverTimeAnchorMs = Date.now();
+                serverPerformanceAnchorMs = performance.now();
+                updateServerClockDisplay();
+                processReminders();
+                clockSyncInProgress = false;
+                return;
+            }
 
             try {
                 const response = await fetch(window.location.pathname, {
@@ -707,14 +779,20 @@ function e(string $value): string
             button.disabled = false;
             button.dataset.available = 'true';
             button.classList.remove('is-locked');
-            button.classList.add('is-today');
             button.setAttribute('aria-label', 'Abrir sorpresa del ' + day + ' de diciembre');
-            button.setAttribute('aria-current', 'date');
-            button.querySelector('.day-mark').textContent = '✳';
-            const todayTag = document.createElement('span');
-            todayTag.className = 'today-tag';
-            todayTag.textContent = 'HOY';
-            button.appendChild(todayTag);
+            if (getCalendarDateParts().year === <?= CALENDAR_YEAR ?> &&
+                getCalendarDateParts().month === 12 &&
+                getCalendarDateParts().day === day) {
+                button.classList.add('is-today');
+                button.setAttribute('aria-current', 'date');
+                button.querySelector('.day-mark').textContent = '✳';
+                const todayTag = document.createElement('span');
+                todayTag.className = 'today-tag';
+                todayTag.textContent = 'HOY';
+                button.appendChild(todayTag);
+            } else {
+                button.querySelector('.day-mark').textContent = button.classList.contains('is-opened') ? '✓' : '✳';
+            }
             animateElement(button, [
                 { opacity: 0.55, transform: 'scale(0.92)' },
                 { offset: 0.72, transform: 'scale(1.06)' },
@@ -747,6 +825,11 @@ function e(string $value): string
         }
 
         async function refreshDailyHomepageCopy() {
+            if (isStaticExport) {
+                applyDailyHomepageCopy(staticDailyCopy[getCalendarThemeDay()]);
+                return;
+            }
+
             try {
                 const response = await fetch(window.location.pathname, {
                     method: 'POST',
@@ -764,6 +847,58 @@ function e(string $value): string
                 applyDailyHomepageCopy(result.copy);
             } catch (error) {
                 showToast('No se pudieron actualizar las frases del día: ' + error.message);
+            }
+        }
+
+        const openedDaysStorageKey = 'carolina-calendar-opened-days-<?= CALENDAR_YEAR ?>';
+
+        function readStaticOpenedDays() {
+            try {
+                const savedDays = JSON.parse(localStorage.getItem(openedDaysStorageKey) || '[]');
+                if (!Array.isArray(savedDays) || savedDays.some(function (day) {
+                    return !Number.isInteger(day) || day < 1 || day > 31;
+                })) {
+                    throw new Error('El progreso guardado no tiene el formato esperado.');
+                }
+                return Array.from(new Set(savedDays));
+            } catch (error) {
+                showToast('No se pudo leer el progreso guardado: ' + error.message);
+                return [];
+            }
+        }
+
+        function saveStaticOpenedDays(days) {
+            try {
+                localStorage.setItem(openedDaysStorageKey, JSON.stringify(days));
+            } catch (error) {
+                showToast('No se pudo guardar el progreso en este teléfono: ' + error.message);
+            }
+        }
+
+        function updateProgress(openedCount) {
+            countLabel.firstChild.textContent = openedCount + ' ';
+            fill.style.width = (openedCount / 31 * 100) + '%';
+            progress.setAttribute('aria-valuenow', openedCount);
+            progressMessage.textContent = openedCount === 31
+                ? 'Abriste los 31 momentitos. Gracias por compartir este diciembre conmigo.'
+                : openedCount === 0
+                    ? 'Un mes entero de pequeños momentos.'
+                    : 'Ya abriste ' + openedCount + ' de nuestros 31 momentitos.';
+        }
+
+        function restoreStaticProgress() {
+            if (!isStaticExport) return;
+            const openedDays = readStaticOpenedDays();
+            openedDays.forEach(function (day) {
+                const button = document.querySelector('.day[data-day="' + day + '"]');
+                if (!button) return;
+                button.classList.add('is-opened');
+                button.querySelector('.day-mark').textContent = '✓';
+            });
+            updateProgress(openedDays.length);
+            if (isCalendarDayUnlocked(31) && openedDays.length === 31) {
+                letterButton.disabled = false;
+                letterButton.firstChild.textContent = 'Abrir mi carta ';
             }
         }
 
@@ -809,6 +944,7 @@ function e(string $value): string
             } else if (reminderSchedule.length > 0) {
                 reminderStatus.textContent = 'Ya puedes abrir todas las sorpresas. ♡';
             }
+            if (isStaticExport) reminderButton.disabled = reminderIndex >= reminderSchedule.length;
         }
 
         async function activateReminders() {
@@ -816,7 +952,9 @@ function e(string $value): string
                 reminderStatus.textContent = 'Preparando los avisos en este teléfono…';
                 nativeCalendarBridge.postMessage(JSON.stringify({
                     type: 'calendar:activate-reminders',
-                    reminders: reminderSchedule
+                    reminders: reminderSchedule.filter(function (reminder) {
+                        return reminder.at > getServerTimeMs();
+                    })
                 }));
                 return;
             }
@@ -850,6 +988,11 @@ function e(string $value): string
                 reminderStatus.textContent = 'No se pudieron activar los avisos del navegador.';
                 showToast('No se pudieron activar los recordatorios: ' + error.message);
             }
+        }
+
+        if (isStaticExport) {
+            restoreStaticProgress();
+            refreshDailyHomepageCopy();
         }
 
         if (reminderButton) {
@@ -987,14 +1130,41 @@ function e(string $value): string
                 button.disabled = true;
                 button.classList.add('is-loading');
                 try {
-                    const response = await fetch(window.location.pathname, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ day: Number(button.dataset.day), csrf: csrfToken })
-                    });
-                    const result = await response.json();
-                    if (!response.ok || !result.success) {
-                        throw new Error(result.message || 'No se pudo abrir esta sorpresa. Inténtalo de nuevo.');
+                    let result;
+                    const day = Number(button.dataset.day);
+                    if (isStaticExport) {
+                        if (!isCalendarDayUnlocked(day)) {
+                            showLockedDayNotice();
+                            return;
+                        }
+                        const surprise = staticSurprises[day];
+                        const openedDays = readStaticOpenedDays();
+                        if (!Array.isArray(surprise) || !staticDailySongs[day]) {
+                            throw new Error('No se pudo cargar el contenido de esta fecha.');
+                        }
+                        if (!openedDays.includes(day)) {
+                            openedDays.push(day);
+                            saveStaticOpenedDays(openedDays);
+                        }
+                        result = {
+                            day: day,
+                            title: surprise[0],
+                            message: surprise[1],
+                            image: surprise[2],
+                            song: staticDailySongs[day],
+                            opened: openedDays.length,
+                            letterAvailable: isCalendarDayUnlocked(31) && openedDays.length === 31
+                        };
+                    } else {
+                        const response = await fetch(window.location.pathname, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            body: JSON.stringify({ day: day, csrf: csrfToken })
+                        });
+                        result = await response.json();
+                        if (!response.ok || !result.success) {
+                            throw new Error(result.message || 'No se pudo abrir esta sorpresa. Inténtalo de nuevo.');
+                        }
                     }
 
                     document.getElementById('surprise-date').textContent =
@@ -1024,12 +1194,7 @@ function e(string $value): string
                         button.classList.add('is-opened');
                         button.querySelector('.day-mark').textContent = '✓';
                     }
-                    countLabel.firstChild.textContent = result.opened + ' ';
-                    fill.style.width = (result.opened / 31 * 100) + '%';
-                    progress.setAttribute('aria-valuenow', result.opened);
-                    progressMessage.textContent = result.opened === 31
-                        ? 'Abriste los 31 momentitos. Gracias por compartir este diciembre conmigo.'
-                        : 'Ya abriste ' + result.opened + ' de nuestros 31 momentitos.';
+                    updateProgress(result.opened);
                     if (result.letterAvailable) {
                         letterButton.disabled = false;
                         letterButton.firstChild.textContent = 'Abrir mi carta ';
@@ -1047,14 +1212,22 @@ function e(string $value): string
         letterButton.addEventListener('click', async function () {
             letterButton.disabled = true;
             try {
-                const response = await fetch(window.location.pathname, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ letter: true, csrf: csrfToken })
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) {
-                    throw new Error(result.message || 'Todavía no puedes abrir la carta.');
+                let result;
+                if (isStaticExport) {
+                    if (!isCalendarDayUnlocked(31) || readStaticOpenedDays().length !== 31) {
+                        throw new Error('Todavía no puedes abrir la carta.');
+                    }
+                    result = staticFinalLetter;
+                } else {
+                    const response = await fetch(window.location.pathname, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ letter: true, csrf: csrfToken })
+                    });
+                    result = await response.json();
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || 'Todavía no puedes abrir la carta.');
+                    }
                 }
 
                 document.getElementById('surprise-date').textContent = 'UNA CARTA PARA CUANDO ME EXTRAÑES';
@@ -1089,7 +1262,9 @@ function e(string $value): string
         }
         if (nativeCalendarBridge) {
             document.getElementById('install-feature-description').textContent =
-                'Ya estás usando la app instalada en tu teléfono. Necesitarás conexión para cargar las sorpresas y validar sus fechas.';
+                isStaticExport
+                    ? 'Ya estás usando la app instalada en tu teléfono. Las fechas se desbloquean según el reloj del dispositivo.'
+                    : 'Ya estás usando la app instalada en tu teléfono. Necesitarás conexión para cargar las sorpresas y validar sus fechas.';
         }
 
         window.addEventListener('beforeinstallprompt', function (event) {

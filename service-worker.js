@@ -1,6 +1,8 @@
-const CACHE_NAME = 'carolina-calendar-shell-v1';
+const CACHE_NAME = 'carolina-calendar-shell-v2';
 const CORE_ASSETS = [
+    './index.html',
     './styles.css',
+    './manifest.webmanifest',
     './offline.html',
     './app-icon.svg',
     './art/illustrations/adventure.svg',
@@ -17,6 +19,7 @@ const CORE_PATHS = new Set(CORE_ASSETS.map(function (asset) {
     return new URL(asset, self.location.href).pathname;
 }));
 const OFFLINE_URL = new URL('./offline.html', self.location.href).href;
+const INDEX_URL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', function (event) {
     event.waitUntil((async function () {
@@ -47,6 +50,8 @@ self.addEventListener('fetch', function (event) {
 
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(async function () {
+            const calendarPage = await caches.match(INDEX_URL);
+            if (calendarPage) return calendarPage;
             const offlinePage = await caches.match(OFFLINE_URL);
             if (offlinePage) return offlinePage;
             return new Response('Conéctate a internet para abrir el calendario.', {
