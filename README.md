@@ -6,10 +6,19 @@ Calendario de sorpresas para Carolina, construido con PHP y una interfaz web ins
 
 - Usa un hosting que ejecute PHP y tenga las sesiones habilitadas; GitHub Pages no ejecuta PHP.
 - Publica el sitio con HTTPS.
-- Configura `CALENDAR_ACCESS_PASSWORD` como variable de entorno del hosting con una clave larga y única. No guardes esa clave en Git ni la compartas por aquí.
+- Configura `CALENDAR_ACCESS_PASSWORD` como variable de entorno del hosting con una clave larga y única. Si el hosting no ofrece variables de entorno, crea `art/private/calendar-config.php` directamente en el servidor con este contenido:
+
+  ```php
+  <?php
+  return [
+      'access_password' => 'REEMPLAZA-ESTO-POR-UNA-CLAVE-LARGA-Y-UNICA',
+  ];
+  ```
+
+  `art/private/` está excluida de Git. No subas el archivo de configuración al repositorio ni compartas la clave por aquí.
 - Sube `art/private/mjs-memory.php` directamente al hosting, conservando esa ruta. Está excluido del repositorio porque contiene una fotografía personal.
 
-Sin la variable de acceso, el sitio responde con un error de configuración y no muestra el calendario. Sin el archivo privado, las fechas que incluyen esa fotografía no podrán cargarla.
+Sin una clave de acceso configurada, el sitio responde con un error de configuración y no muestra el calendario. Sin el archivo privado, las fechas que incluyen esa fotografía no podrán cargarla.
 
 ## Aplicación Android con Expo
 

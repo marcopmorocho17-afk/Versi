@@ -125,6 +125,20 @@ if (!isset($_SESSION['opened_days']) || !is_array($_SESSION['opened_days'])) {
 }
 
 $accessPassword = getenv('CALENDAR_ACCESS_PASSWORD');
+if (($accessPassword === false || $accessPassword === '') &&
+    is_file(__DIR__ . '/art/private/calendar-config.php')) {
+    $privateConfig = require __DIR__ . '/art/private/calendar-config.php';
+    if (!is_array($privateConfig) ||
+        !isset($privateConfig['access_password']) ||
+        !is_string($privateConfig['access_password'])) {
+        http_response_code(500);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="es"><meta charset="UTF-8"><title>Error de configuración</title><h1>La configuración privada no es válida</h1></html>';
+        exit;
+    }
+
+    $accessPassword = $privateConfig['access_password'];
+}
 if ($accessPassword === false || $accessPassword === '') {
     http_response_code(503);
     header('Content-Type: text/html; charset=utf-8');
@@ -132,7 +146,7 @@ if ($accessPassword === false || $accessPassword === '') {
     <!DOCTYPE html>
     <html lang="es">
     <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calendario no configurado</title></head>
-    <body><main><h1>Este calendario aún no está configurado</h1><p>El administrador debe definir CALENDAR_ACCESS_PASSWORD en el servidor PHP.</p></main></body>
+    <body><main><h1>Este calendario aún no está configurado</h1><p>El administrador debe configurar la clave de acceso en el servidor PHP.</p></main></body>
     </html>
     <?php
     exit;
