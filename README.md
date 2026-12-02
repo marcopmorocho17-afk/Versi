@@ -6,23 +6,13 @@ Calendario de sorpresas para Carolina, construido con PHP y una interfaz web ins
 
 - Usa un hosting que ejecute PHP y tenga las sesiones habilitadas; GitHub Pages no ejecuta PHP.
 - Publica el sitio con HTTPS.
-- Configura `CALENDAR_ACCESS_PASSWORD` como variable de entorno del hosting con una clave larga y única. Si el hosting no ofrece variables de entorno, crea `art/private/calendar-config.php` directamente en el servidor con este contenido:
-
-  ```php
-  <?php
-  return [
-      'access_password' => 'REEMPLAZA-ESTO-POR-UNA-CLAVE-LARGA-Y-UNICA',
-  ];
-  ```
-
-  `art/private/` está excluida de Git. No subas el archivo de configuración al repositorio ni compartas la clave por aquí.
 - Sube `art/private/mjs-memory.php` directamente al hosting, conservando esa ruta. Está excluido del repositorio porque contiene una fotografía personal.
 
-Sin una clave de acceso configurada, el sitio responde con un error de configuración y no muestra el calendario. Sin el archivo privado, las fechas que incluyen esa fotografía no podrán cargarla.
+El calendario no solicita clave: cualquier persona que tenga la URL podrá ver su contenido. La foto personal también será visible al abrir las fechas que la incluyen. El repositorio de GitHub puede seguir privado aunque el sitio publicado sea accesible por internet.
 
 ## Aplicación Android con Expo
 
-La app móvil, en `mobile/`, muestra esta misma web en una vista integrada para conservar el acceso PHP, las fechas, los mensajes, las canciones y el diseño. Crea `mobile/.env` desde `mobile/.env.example` y sustituye la URL de ejemplo. Usa HTTPS para publicar; para probar en la red local, usa la IP de la computadora y conecta el teléfono al mismo Wi-Fi.
+La app móvil, en `mobile/`, muestra esta misma web en una vista integrada para conservar la validación PHP de fechas, los mensajes, las canciones y el diseño. Crea `mobile/.env` desde `mobile/.env.example` y sustituye la URL de ejemplo. Usa HTTPS para publicar; para probar en la red local, usa la IP de la computadora y conecta el teléfono al mismo Wi-Fi.
 
 ```powershell
 cd mobile
