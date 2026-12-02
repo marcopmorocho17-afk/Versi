@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img">
+  <defs>
+    <linearGradient id="grad-bg" x2="0" y2="1">
+      <stop stop-color="#e9e1d3"/>
+      <stop offset="1" stop-color="#cfdcd0"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="360" rx="24" fill="url(#grad-bg)"/>
+  <path d="M0 278q166-41 337 0t383 0v82H0Z" fill="#354d41"/>
+  <circle cx="576" cy="81" r="38" fill="#f5dba8"/>
+  <path d="m202 157 158-69 158 69-158 71Z" fill="#344b40"/>
+  <path d="M256 184v59c59 44 159 44 208 0v-59l-104 47Z" fill="#ae6058"/>
+  <path d="M518 157v102" stroke="#d0aa72" stroke-width="5"/>
+  <circle cx="518" cy="267" r="8" fill="#d0aa72"/>
+  <path d="M276 269h168l30 25H246Z" fill="#f2e4cf"/>
+  <path d="M290 270q70-25 140 0v20q-70-20-140 0Z" fill="#fff9ef"/>
+  <path d="M360 270v23" stroke="#c8b28e" stroke-width="2"/>
+  <path d="M267 305h188" stroke="#d4b77f" stroke-width="5" stroke-linecap="round"/>
+  <path d="m130 102 5 12 13 2-10 9 3 13-11-7-11 7 3-13-10-9 13-2Z" fill="#ba7466"/>
+  <path d="m587 157 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#f6efe0"/>
+</svg>

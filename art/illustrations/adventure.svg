@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img">
+  <defs>
+    <linearGradient id="adventure-sky" x2="0" y2="1">
+      <stop stop-color="#f5e6d2"/>
+      <stop offset="1" stop-color="#cadacf"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="360" rx="24" fill="url(#adventure-sky)"/>
+  <circle cx="562" cy="79" r="41" fill="#f3d69d"/>
+  <path d="m0 247 157-129 140 130 118-99 154 102v109H0Z" fill="#899a83"/>
+  <path d="m0 286 184-97 129 105 145-94 262 103v57H0Z" fill="#425c4d"/>
+  <path d="M237 360c43-65 62-104 105-120 40-15 74 9 139-22 48-23 81-50 118-79" fill="none" stroke="#edcf9f" stroke-width="24" stroke-linecap="round"/>
+  <path d="M237 360c43-65 62-104 105-120 40-15 74 9 139-22 48-23 81-50 118-79" fill="none" stroke="#f7e8d0" stroke-width="2" stroke-dasharray="5 12" stroke-linecap="round"/>
+  <path d="M493 103c0-25 20-45 45-45s45 20 45 45c0 34-45 81-45 81s-45-47-45-81Z" fill="#ae5b55"/>
+  <circle cx="538" cy="103" r="15" fill="#f5e8d4"/>
+  <path d="M120 226v57m0-47-19 22m19-8 18 15" stroke="#304839" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="120" cy="208" r="17" fill="#d9a77e"/>
+  <path d="m120 188 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#fff5df"/>
+  <path d="m344 67 5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2Z" fill="#fff9ee"/>
+</svg>

@@ -1,0 +1,5 @@
+/art/private/
+/.env
+/.env.*
+*.jks
+*.keystore

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img">
+  <defs>
+    <linearGradient id="christmas-bg" x2="0" y2="1">
+      <stop stop-color="#243b36"/>
+      <stop offset="1" stop-color="#516957"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="360" rx="24" fill="url(#christmas-bg)"/>
+  <g fill="#f5eddb">
+    <circle cx="92" cy="69" r="3"/><circle cx="154" cy="120" r="2"/><circle cx="603" cy="76" r="3"/>
+    <circle cx="651" cy="183" r="2"/><circle cx="508" cy="53" r="2"/><circle cx="118" cy="214" r="2"/>
+  </g>
+  <circle cx="565" cy="103" r="35" fill="#f0d7a2"/>
+  <circle cx="579" cy="93" r="31" fill="#344a3f"/>
+  <path d="m343 76 12 25 27 4-20 18 5 27-24-13-24 13 5-27-20-18 27-4Z" fill="#e3c17d"/>
+  <path d="m358 113-95 139h190Z" fill="#56765e"/>
+  <path d="m358 163-118 139h236Z" fill="#3c624f"/>
+  <path d="m358 215-140 116h280Z" fill="#294a3d"/>
+  <path d="M358 286v48" stroke="#9d7050" stroke-width="20"/>
+  <g fill="#d9b372">
+    <circle cx="325" cy="213" r="7"/><circle cx="390" cy="241" r="7"/><circle cx="348" cy="276" r="7"/>
+  </g>
+  <g>
+    <rect x="117" y="258" width="81" height="63" rx="4" fill="#a9534e"/>
+    <path d="M154 258v63m-37-35h81" stroke="#e6c786" stroke-width="7"/>
+    <rect x="505" y="274" width="91" height="51" rx="4" fill="#e7d9bd"/>
+    <path d="M547 274v51m-42-27h91" stroke="#ae6559" stroke-width="7"/>
+  </g>
+</svg>
