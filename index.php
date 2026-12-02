@@ -593,14 +593,14 @@ function e(string $value): string
                 <span aria-hidden="true">◷</span>
                 <div>
                     <h3>Un recordatorio a medianoche</h3>
-                    <p>Si activas las notificaciones y dejas esta página abierta, el navegador puede avisarte cuando aparezca el siguiente día.</p>
+                    <p>En la web, el navegador puede avisarte si dejas la página abierta. En la app puedes programar avisos locales para las fechas futuras; llegarán aunque la cierres.</p>
                 </div>
             </section>
             <section class="about-feature">
                 <span aria-hidden="true">↧</span>
                 <div>
                     <h3>También puedes instalarla</h3>
-                    <p>Usa «Instalar app» para añadir este calendario a tu pantalla de inicio y abrirlo en su propia ventana. Necesitarás conexión para cargar las sorpresas y validar sus fechas.</p>
+                    <p id="install-feature-description">Usa «Instalar app» para añadir este calendario a tu pantalla de inicio y abrirlo en su propia ventana. Necesitarás conexión para cargar las sorpresas y validar sus fechas.</p>
                 </div>
             </section>
             <section class="about-feature">
@@ -671,6 +671,7 @@ function e(string $value): string
         const reminderButton = document.getElementById('reminder-toggle');
         const reminderStatus = document.getElementById('reminder-status');
         const reminderSchedule = <?= json_encode($reminderSchedule, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const nativeCalendarBridge = window.ReactNativeWebView;
         let reminderIndex = 0;
         let reminderTimer;
         let toastTimer;
@@ -688,6 +689,16 @@ function e(string $value): string
             [196.00, 246.94, 293.66]
         ];
         const melody = [523.25, null, 392.00, 440.00, 523.25, null, 440.00, 392.00, 349.23, null, 392.00, 440.00, 392.00, null, 329.63, null];
+
+        window.calendarNativeReminderResult = function (result) {
+            if (!result || typeof result.success !== 'boolean' || typeof result.message !== 'string') return;
+
+            reminderStatus.textContent = result.message;
+            if (result.success) {
+                reminderButton.setAttribute('aria-pressed', 'true');
+                reminderButton.textContent = 'Recordatorios activados ♡';
+            }
+        };
 
         function showToast(message) {
             toast.textContent = message;
@@ -895,6 +906,15 @@ function e(string $value): string
         }
 
         async function activateReminders() {
+            if (nativeCalendarBridge && typeof nativeCalendarBridge.postMessage === 'function') {
+                reminderStatus.textContent = 'Preparando los avisos en este teléfono…';
+                nativeCalendarBridge.postMessage(JSON.stringify({
+                    type: 'calendar:activate-reminders',
+                    reminders: reminderSchedule
+                }));
+                return;
+            }
+
             if (!window.isSecureContext || !('Notification' in window)) {
                 reminderStatus.textContent = 'Este navegador no permite notificaciones aquí. Necesitas un sitio HTTPS o localhost.';
                 reminderButton.disabled = true;
@@ -1158,8 +1178,12 @@ function e(string $value): string
             return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
         }
 
-        if (isInstalledApp()) {
+        if (nativeCalendarBridge || isInstalledApp()) {
             installButton.hidden = true;
+        }
+        if (nativeCalendarBridge) {
+            document.getElementById('install-feature-description').textContent =
+                'Ya estás usando la app instalada en tu teléfono. Necesitarás conexión para cargar las sorpresas y validar sus fechas.';
         }
 
         window.addEventListener('beforeinstallprompt', function (event) {
